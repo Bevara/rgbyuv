@@ -15,7 +15,8 @@
  *  to be named in the graph.
  *
  *  The conversion is BT.601 at studio range - 16..235 for luma, 16..240 for
- *  chroma - which is what H.264 assumes when a stream says nothing else. JPEG
+ *  chroma - and the output pid says so: a player left to guess takes BT.709
+ *  for anything larger than standard definition. JPEG
  *  carries full-range YCbCr internally, so a frame that came from a JPEG has
  *  been expanded to RGB by the decoder and is narrowed again here; that round
  *  trip costs a little dynamic range and is the conventional thing to do.
@@ -92,6 +93,17 @@ static GF_Err rgbyuv_configure_pid(GF_Filter *filter, GF_FilterPid *pid, Bool is
 	gf_filter_pid_set_property(ctx->opid, GF_PROP_PID_CODECID, &PROP_UINT(GF_CODECID_RAW));
 	gf_filter_pid_set_property(ctx->opid, GF_PROP_PID_PIXFMT, &PROP_UINT(GF_PIXEL_YUV));
 	gf_filter_pid_set_property(ctx->opid, GF_PROP_PID_STRIDE, &PROP_UINT(ctx->width));
+
+	/* What the conversion below produces, whatever the source pid said of its
+	 * own samples. It leaves the primaries and the transfer as they were: 2,
+	 * unspecified, if nobody gave them, since the muxer would write 0 for a
+	 * missing one. */
+	gf_filter_pid_set_property(ctx->opid, GF_PROP_PID_COLR_MX, &PROP_UINT(6));
+	gf_filter_pid_set_property(ctx->opid, GF_PROP_PID_COLR_RANGE, &PROP_BOOL(GF_FALSE));
+	if (!gf_filter_pid_get_property(pid, GF_PROP_PID_COLR_PRIMARIES))
+		gf_filter_pid_set_property(ctx->opid, GF_PROP_PID_COLR_PRIMARIES, &PROP_UINT(2));
+	if (!gf_filter_pid_get_property(pid, GF_PROP_PID_COLR_TRANSFER))
+		gf_filter_pid_set_property(ctx->opid, GF_PROP_PID_COLR_TRANSFER, &PROP_UINT(2));
 
 	return GF_OK;
 }

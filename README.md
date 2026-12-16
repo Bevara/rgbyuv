@@ -17,8 +17,9 @@ named in the graph.
 
 ## What to know about the conversion
 
-BT.601 studio range - 16..235 for luma, 16..240 for chroma - which is what
-H.264 assumes when a stream says nothing else. JPEG carries full-range YCbCr
+BT.601 studio range - 16..235 for luma, 16..240 for chroma - and the output pid
+says so, for the encoder and the muxer to write it down: a player left to guess
+takes BT.709 for larger pictures. JPEG carries full-range YCbCr
 internally, so a frame that came from a JPEG has been expanded to RGB by the
 decoder and is narrowed again here; that round trip costs a little dynamic
 range and is the conventional thing to do.

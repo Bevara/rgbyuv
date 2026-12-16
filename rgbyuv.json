@@ -1,6 +1,6 @@
 {
     "name": "rgbyuv",
-    "version": "1.0.5",
+    "version": "1.0.11",
     "description": "RGB to YUV 4:2:0 converter",
     "filters": [
         "rgb2yuv"
